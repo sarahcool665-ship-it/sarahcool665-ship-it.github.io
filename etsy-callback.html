@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Etsy OAuth Callback</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:700px;margin:60px auto;padding:20px;background:#f7f7f7}
+  .box{background:#fff;padding:30px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.1);border:1px solid #e0e0e0}
+  h1{color:#f56400}
+  .code{font-family:monospace;font-size:16px;background:#f0f0f0;padding:12px;border-radius:6px;word-break:break-all;margin:12px 0;border:1px solid #ccc}
+  .label{font-weight:bold;color:#444;margin-top:14px;display:block}
+  .ok{color:#2a7a2a;font-weight:bold}
+  .err{color:#c00}
+  button{background:#f56400;color:#fff;border:none;padding:10px 24px;border-radius:6px;cursor:pointer;font-size:16px;margin-top:12px}
+  button:hover{background:#d45400}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>Etsy OAuth Callback</h1>
+<div id="content">Processing...</div>
+</div>
+<script>
+(function(){
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  const state = params.get('state');
+  const error = params.get('error');
+  const errDesc = params.get('error_description');
+  const el = document.getElementById('content');
+
+  if (error) {
+    el.innerHTML = '<p class="err">Authorization error: ' + (errDesc || error) + '</p>';
+    return;
+  }
+
+  if (!code) {
+    el.innerHTML = '<p class="err">No authorization code received.</p>';
+    return;
+  }
+
+  const tokenData = {
+    code: code,
+    state: state
+  };
+
+  el.innerHTML =
+    '<p class="ok">Authorization received!</p>' +
+    '<span class="label">State:</span><div class="code">' + state + '</div>' +
+    '<span class="label">Authorization Code:</span><div class="code">' + code + '</div>' +
+    '<p>Copy the code above and paste it into your CLI.</p>' +
+    '<button onclick="navigator.clipboard.writeText(\'' + code + '\').then(()=>alert(\'Code copied!\'))">Copy code</button>';
+
+  document.title = 'Etsy OAuth: ' + code.substring(0,8) + '...';
+})();
+</script>
+</body>
+</html>
